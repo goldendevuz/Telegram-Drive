@@ -1,6 +1,6 @@
 import { open } from '@tauri-apps/plugin-shell';
 
-const SPONSOR_URL = 'https://www.effectivecpmnetwork.com/nk8qy01t0g?key=a6c132f628973ad13b326e57e4a92f40';
+const SPONSOR_URL = 'https://univel.uz';
 
 type SponsorPlacement =
   | 'first_ad_gateway'
