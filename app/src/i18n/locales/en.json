@@ -86,6 +86,7 @@
     "links_add": "Add",
     "links_empty": "No links saved yet.",
     "links_open": "Open",
+    "links_copy": "Copy link",
     "links_remove": "Remove",
     "operation_failed": "The operation could not be completed. Try again or review the related settings.",
     "retry": "Retry",
