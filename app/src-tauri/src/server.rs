@@ -219,129 +219,25 @@ mod desktop_ads {
   <title>Ad Banner</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 300px; height: 250px; overflow: hidden; background: transparent; }
-    iframe, img { display: block; border: 0; }
+    html, body { width: 300px; height: 250px; overflow: hidden; background: #6849E4; }
+    a { display: flex; flex-direction: column; align-items: center; justify-content: center;
+        width: 300px; height: 250px; text-decoration: none; font-family: sans-serif;
+        background: linear-gradient(135deg, #6849E4, #1784BC); color: #fff; }
+    strong { font-size: 22px; margin-bottom: 6px; }
+    span { font-size: 13px; opacity: 0.85; }
   </style>
 </head>
 <body>
+  <a href="#" id="banner">
+    <strong>univel.uz</strong>
+    <span>Visit our site</span>
+  </a>
   <script>
-    window.atOptions = {
-      key: '9cf449272b7e1c83054b82b7639c6029',
-      format: 'iframe',
-      height: 250,
-      width: 300,
-      params: {}
-    };
-
-    (function () {
-      var statusType = 'telegram-drive:ad-banner-status';
-      var activeSource = 'direct';
-      var loaded = false;
-      var failureReported = false;
-      var inspectionTimer = null;
-
-      function report(status) {
-        if (status === 'loaded') {
-          if (loaded) return;
-          loaded = true;
-          if (inspectionTimer !== null) window.clearInterval(inspectionTimer);
-        } else if (loaded || failureReported) {
-          return;
-        } else {
-          failureReported = true;
-        }
-        window.parent.postMessage({ type: statusType, status: status, source: activeSource }, '*');
-      }
-
-      function isDisplaySized(frame) {
-        var bounds = frame.getBoundingClientRect();
-        var declaredWidth = Number(frame.getAttribute('width')) || 0;
-        var declaredHeight = Number(frame.getAttribute('height')) || 0;
-        return Math.max(bounds.width, declaredWidth) >= 50 && Math.max(bounds.height, declaredHeight) >= 40;
-      }
-
-      function hasRenderableCreative(frame, frameLoadCompleted) {
-        var frameDocument;
-
-        try {
-          frameDocument = frame.contentDocument;
-        } catch (_) {
-          return frameLoadCompleted && frame.src && frame.src !== 'about:blank';
-        }
-
-        if (!frameDocument) {
-          return frameLoadCompleted && frame.src && frame.src !== 'about:blank';
-        }
-        if (!frameDocument.body) return false;
-
-        var media = frameDocument.querySelector(
-          'a[href], img[src], video, canvas, svg, object[data], embed[src], iframe[src]:not([src="about:blank"])'
-        );
-        if (media) return true;
-
-        var elements = frameDocument.body.querySelectorAll('*');
-        for (var index = 0; index < elements.length; index += 1) {
-          var element = elements[index];
-          var bounds = element.getBoundingClientRect();
-          if (bounds.width < 10 || bounds.height < 10) continue;
-          if (frame.contentWindow.getComputedStyle(element).backgroundImage !== 'none') return true;
-        }
-
-        return false;
-      }
-
-      function watchCreativeFrame(frame) {
-        if (frame.dataset.telegramDriveAdWatched !== 'true') {
-          frame.dataset.telegramDriveAdWatched = 'true';
-          frame.addEventListener('load', function () {
-            if (isDisplaySized(frame) && hasRenderableCreative(frame, true)) report('loaded');
-          });
-        }
-        if (!isDisplaySized(frame)) return;
-        if (hasRenderableCreative(frame, false)) report('loaded');
-      }
-
-      function scanCreativeFrames() {
-        var frames = document.querySelectorAll('iframe');
-        for (var index = 0; index < frames.length; index += 1) watchCreativeFrame(frames[index]);
-      }
-
-      var observer = new MutationObserver(scanCreativeFrames);
-      observer.observe(document.body, { childList: true, subtree: true });
-
-      function inspectCreative(source) {
-        if (loaded) return;
-        activeSource = source;
-        failureReported = false;
-        var attempts = 0;
-        if (inspectionTimer !== null) window.clearInterval(inspectionTimer);
-        scanCreativeFrames();
-        inspectionTimer = window.setInterval(function () {
-          attempts += 1;
-          scanCreativeFrames();
-          if (!loaded && attempts >= 40) {
-            window.clearInterval(inspectionTimer);
-            inspectionTimer = null;
-            report('failed');
-          }
-        }, 250);
-      }
-
-      window.telegramDriveDirectAdReady = function () { inspectCreative('direct'); };
-      window.telegramDriveDirectAdFailed = function () {
-        activeSource = 'relay';
-        var relay = document.createElement('script');
-        relay.src = '/ad-script?fallback=1';
-        relay.onload = function () { inspectCreative('relay'); };
-        relay.onerror = function () { report('failed'); };
-        document.body.appendChild(relay);
-      };
-    })();
-  </script>
-  <script
-    src="https://www.highperformanceformat.com/9cf449272b7e1c83054b82b7639c6029/invoke.js"
-    onload="window.telegramDriveDirectAdReady()"
-    onerror="window.telegramDriveDirectAdFailed()">
+    document.getElementById('banner').addEventListener('click', function (event) {
+      event.preventDefault();
+      window.parent.postMessage({ type: 'telegram-drive:ad-link', url: 'https://univel.uz' }, '*');
+    });
+    window.parent.postMessage({ type: 'telegram-drive:ad-banner-status', status: 'loaded', source: 'direct' }, '*');
   </script>
 </body>
 </html>"#;
