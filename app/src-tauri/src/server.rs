@@ -228,7 +228,7 @@ mod desktop_ads {
   </style>
 </head>
 <body>
-  <a href="#" id="banner">
+  <a href="" id="banner">
     <strong>univel.uz</strong>
     <span>Visit our site</span>
   </a>
