@@ -28,6 +28,7 @@ import { formatBytes, isMediaFile, isPdfFile, isArchiveFile, isImageFile, copyTo
 
 // Components
 import { Sidebar } from './dashboard/Sidebar';
+import { LinksPanel } from './dashboard/LinksPanel';
 import { TopBar } from './dashboard/TopBar';
 import { FileExplorer, type SortDirection, type SortField } from './dashboard/FileExplorer';
 import { ExternalDropBlocker } from './dashboard/ExternalDropBlocker';
@@ -156,6 +157,7 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
     const [supporterOfferTrigger, setSupporterOfferTrigger] = useState<SupporterPromptTrigger | null>(null);
     const [createFolderRequest, setCreateFolderRequest] = useState(0);
     const [activeSmartView, setActiveSmartView] = useState<SmartView | null>('recents');
+    const [activeLinksCategory, setActiveLinksCategory] = useState<string | null>(null);
     const [insightSummary, setInsightSummary] = useState<{ scope: string; count: number; complete: boolean } | null>(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [searchFilters, setSearchFilters] = useState<FileSearchFilters>(DEFAULT_SEARCH_FILTERS);
@@ -1070,9 +1072,16 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
                 onDeleteGroup={handleDeleteGroup}
                 createFolderRequest={createFolderRequest}
                 activeSmartView={activeSmartView}
-                onSmartViewChange={setActiveSmartView}
+                onSmartViewChange={(view) => { setActiveLinksCategory(null); setActiveSmartView(view); }}
+                activeLinksCategory={activeLinksCategory}
+                onLinksCategoryChange={(category) => { setActiveSmartView(null); setActiveLinksCategory(category); }}
             />
 
+            {activeLinksCategory ? (
+                <section aria-label={t('common.links_telegram_bots')} className="flex min-w-0 flex-1 flex-col">
+                    <LinksPanel category={activeLinksCategory} categoryLabel={t('common.links_telegram_bots')} />
+                </section>
+            ) : (
             <section aria-label={currentViewName} className="flex min-w-0 flex-1 flex-col">
                 <div className="desktop-chrome-row justify-end"><button type="button" onClick={() => { setWorkspaceInitialTab('library'); setWorkspaceInitialQuery(''); setWorkspaceKeys([]); }} className="quiet-control flex h-8 items-center gap-2 px-3 text-ui font-medium text-app-accent hover:bg-app-hover"><Files className="h-4 w-4" />{t('workspace.title')}</button></div>
                 <TopBar
@@ -1153,6 +1162,7 @@ export function Dashboard({ onLogout }: { onLogout: () => void }) {
                     selectionDisabled={isCrossFolderView}
                 />
             </section>
+            )}
 
             {workspaceKeys !== null && <LazyFeatureBoundary><LazyWorkspaceHub folders={folders} initialKeys={workspaceKeys} initialTab={workspaceInitialTab} initialQuery={workspaceInitialQuery}
                 onClose={() => { setWorkspaceKeys(null); setGuideActionBusy(false); }}

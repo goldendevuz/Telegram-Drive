@@ -1,7 +1,7 @@
 import { sanitizeDisplayName } from '../../../utils/displayName';
 import i18n from '../../../i18n';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { HardDrive, Folder, Plus, RefreshCw, LogOut, ChevronLeft, ChevronRight, Settings2, Trash2, Check, X, Eye, EyeOff, Clock3, Star, Pin, FileWarning, CalendarClock, Copy, Database, type LucideIcon } from 'lucide-react';
+import { HardDrive, Folder, Plus, RefreshCw, LogOut, ChevronLeft, ChevronRight, Settings2, Trash2, Check, X, Eye, EyeOff, Clock3, Star, Pin, FileWarning, CalendarClock, Copy, Database, Link2, Bot, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SidebarItem } from './SidebarItem';
 import { BandwidthWidget } from './BandwidthWidget';
@@ -121,12 +121,15 @@ interface SidebarProps {
     createFolderRequest?: number;
     activeSmartView?: SmartView | null;
     onSmartViewChange?: (view: SmartView | null) => void;
+    activeLinksCategory?: string | null;
+    onLinksCategoryChange?: (category: string | null) => void;
 }
 
 export function Sidebar({
     folders, groups = [], activeFolderId, setActiveFolderId, onDelete, onRename, onToggleVisibility, onExportInvite, onCreate,
     isSyncing, isConnected, onSync, onLogout, ownerId, bandwidth,
-    onAssignFolderToGroup, onCreateGroup, onUpdateGroup, onDeleteGroup, createFolderRequest = 0, activeSmartView = null, onSmartViewChange
+    onAssignFolderToGroup, onCreateGroup, onUpdateGroup, onDeleteGroup, createFolderRequest = 0, activeSmartView = null, onSmartViewChange,
+    activeLinksCategory = null, onLinksCategoryChange
 }: SidebarProps) {
     const [showNewFolderInput, setShowNewFolderInput] = useState(false);
     const { t } = useTranslation();
@@ -375,6 +378,28 @@ export function Sidebar({
                         ['old', CalendarClock, t('common.old_files')],
                         ['duplicates', Copy, t('common.duplicates')],
                     ] as const).map(renderSmartViewButton)}
+                    {!settings.sidebarCollapsed && <p className="px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-app-text-tertiary">{t('common.links')}</p>}
+                    <button
+                        type="button"
+                        onClick={() => onLinksCategoryChange?.('telegram_bots')}
+                        title={t('common.links_telegram_bots')}
+                        aria-current={activeLinksCategory === 'telegram_bots' ? 'page' : undefined}
+                        className={`quiet-control flex h-8 w-full items-center ${settings.sidebarCollapsed ? 'justify-center' : 'gap-2 px-2.5'} text-ui font-medium ${activeLinksCategory === 'telegram_bots' ? 'bg-app-selected text-app-accent' : 'text-app-text-secondary hover:text-app-text'}`}
+                    >
+                        <Link2 className="h-4 w-4 shrink-0" />
+                        {!settings.sidebarCollapsed && <span>{t('common.links')}</span>}
+                    </button>
+                    {!settings.sidebarCollapsed && (
+                        <button
+                            type="button"
+                            onClick={() => onLinksCategoryChange?.('telegram_bots')}
+                            aria-current={activeLinksCategory === 'telegram_bots' ? 'page' : undefined}
+                            className={`quiet-control flex h-8 w-full items-center gap-2 ps-7 pe-2.5 text-ui font-medium ${activeLinksCategory === 'telegram_bots' ? 'bg-app-selected text-app-accent' : 'text-app-text-secondary hover:text-app-text'}`}
+                        >
+                            <Bot className="h-3.5 w-3.5 shrink-0" />
+                            <span>{t('common.links_telegram_bots')}</span>
+                        </button>
+                    )}
                     {!settings.sidebarCollapsed && <div className="my-2 h-px bg-app-border-subtle" />}
                     <SidebarItem
                         icon={HardDrive}
