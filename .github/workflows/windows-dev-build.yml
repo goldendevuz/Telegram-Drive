@@ -39,7 +39,7 @@ jobs:
         run: npm run tauri build -- --bundles nsis
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa9 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: telegram-drive-windows-installer
           path: app/src-tauri/target/release/bundle/nsis/*.exe
